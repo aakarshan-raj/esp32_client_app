@@ -4,9 +4,11 @@ import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.util.Log
+import java.util.UUID
 
 enum class ConnectionState {
     DISCONNECTED,
@@ -99,14 +101,49 @@ class BleConnection(
                             }
                             if(characteristic.uuid == TX_UUID){
                                 txCharacteristic = characteristic
+
+                                gatt.setCharacteristicNotification(
+                                    txCharacteristic,
+                                    true
+                                )
+
+                                val descriptor =
+                                    txCharacteristic!!.getDescriptor(
+                                        UUID.fromString(
+                                            "00002902-0000-1000-8000-00805f9b34fb"
+                                        )
+                                    )
+
+                                descriptor?.value =
+                                    BluetoothGattDescriptor
+                                        .ENABLE_NOTIFICATION_VALUE
+
+                                descriptor?.let {
+                                    gatt.writeDescriptor(it)
+                                }
+
+
                             }
-}
+                    }
                         }
                     }
-
                 }
-                Log.d("BLE",rxCharacteristic.toString())
-                Log.d("BLE",txCharacteristic.toString())
+            }
+
+            override fun onCharacteristicChanged(
+                gatt: BluetoothGatt,
+                characteristic: BluetoothGattCharacteristic
+            ) {
+
+                if (characteristic.uuid == TX_UUID) {
+
+                    val data = characteristic.value
+
+                    Log.d(
+                        "BLE",
+                        "Received: ${String(data)}"
+                    )
+                }
             }
         }
 
