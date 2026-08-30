@@ -18,9 +18,6 @@ class BleScanner(
     context: Context
 ) {
 
-    private val NUS_UUID =
-        UUID.fromString("6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
-
     private val bluetoothManager =
         context.getSystemService(
             Context.BLUETOOTH_SERVICE

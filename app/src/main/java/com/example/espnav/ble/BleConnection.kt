@@ -3,6 +3,7 @@ package com.example.espnav.ble
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothProfile
 import android.content.Context
 import android.util.Log
@@ -22,6 +23,9 @@ class BleConnection(
 
     var onConnectionStateChanged:
             ((ConnectionState) -> Unit)? = null
+
+    private var rxCharacteristic: BluetoothGattCharacteristic? = null
+    private var txCharacteristic: BluetoothGattCharacteristic? = null
 
     fun connect() {
 
@@ -87,23 +91,22 @@ class BleConnection(
                     Log.d("BLE", "Services discovered:")
 
                     for (service in gatt.services) {
-                        Log.d(
-                            "BLE",
-                            "Service: ${service.uuid}"
-                        )
 
-                        for (characteristic in service.characteristics) {
-
-                            Log.d(
-                                "BLE",
-                                "    Characteristic: ${characteristic.uuid}"
-                            )
+                        if(service.uuid == NUS_UUID){
+                            for(characteristic in service.characteristics) {
+                            if(characteristic.uuid == RX_UUID){
+                                rxCharacteristic = characteristic
+                            }
+                            if(characteristic.uuid == TX_UUID){
+                                txCharacteristic = characteristic
+                            }
+}
                         }
                     }
 
-
-
                 }
+                Log.d("BLE",rxCharacteristic.toString())
+                Log.d("BLE",txCharacteristic.toString())
             }
         }
 
