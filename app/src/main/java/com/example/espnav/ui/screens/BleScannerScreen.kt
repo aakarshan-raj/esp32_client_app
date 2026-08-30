@@ -42,7 +42,8 @@ fun BleScannerScreen(
     bleScanner: BleScanner,
     hasPermissions: () -> Boolean,
     onRequestPermissions: () -> Unit,
-    navController: NavHostController
+    navController: NavHostController,
+    onConnect: (BleDevice) -> Unit
 ) {
 
     var scanning by remember {
@@ -95,12 +96,7 @@ fun BleScannerScreen(
 
         LazyColumn {
             items(devices) { device ->
-                BleDeviceCard(device, {
-                    navController.navigate(
-                        "connect/${device.address}"
-                    )
-                })
-
+                BleDeviceCard(device, onConnect = onConnect)
             }
         }
     }

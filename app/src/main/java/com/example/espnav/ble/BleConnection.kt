@@ -5,23 +5,27 @@ import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothProfile
 import android.content.Context
-import android.util.Log
+
+enum class ConnectionState {
+    DISCONNECTED,
+    CONNECTING,
+    CONNECTED
+}
 
 class BleConnection(
     private val context: Context,
-    private val onStatusChanged:
-        (String) -> Unit
+    private val device: BluetoothDevice
 ) {
 
-    private var bluetoothGatt:
-            BluetoothGatt? = null
+    private var bluetoothGatt: BluetoothGatt? = null
 
-    fun connect(
-        device: BluetoothDevice
-    ) {
+    var onConnectionStateChanged:
+            ((ConnectionState) -> Unit)? = null
 
-        onStatusChanged(
-            "Connecting..."
+    fun connect() {
+
+        onConnectionStateChanged?.invoke(
+            ConnectionState.CONNECTING
         )
 
         bluetoothGatt =
@@ -37,71 +41,39 @@ class BleConnection(
         bluetoothGatt?.disconnect()
 
         bluetoothGatt?.close()
+
+        bluetoothGatt = null
+
+        onConnectionStateChanged?.invoke(
+            ConnectionState.DISCONNECTED
+        )
     }
 
     private val gattCallback =
         object : BluetoothGattCallback() {
 
-            override fun
-                    onConnectionStateChange(
+            override fun onConnectionStateChange(
                 gatt: BluetoothGatt,
                 status: Int,
                 newState: Int
             ) {
 
                 if (
-                    newState ==
-                    BluetoothProfile
-                        .STATE_CONNECTED
+                    status == BluetoothGatt.GATT_SUCCESS &&
+                    newState == BluetoothProfile.STATE_CONNECTED
                 ) {
 
-                    Log.d(
-                        "BLE",
-                        "Connected"
+                    onConnectionStateChanged?.invoke(
+                        ConnectionState.CONNECTED
                     )
 
-                    onStatusChanged(
-                        "Discovering services..."
-                    )
+                } else {
 
-                    gatt.discoverServices()
-                }
-
-                else if (
-                    newState ==
-                    BluetoothProfile
-                        .STATE_DISCONNECTED
-                ) {
-
-                    onStatusChanged(
-                        "Disconnected"
+                    onConnectionStateChanged?.invoke(
+                        ConnectionState.DISCONNECTED
                     )
                 }
-            }
-
-            override fun
-                    onServicesDiscovered(
-                gatt: BluetoothGatt,
-                status: Int
-            ) {
-
-                Log.d(
-                    "BLE",
-                    "Services discovered"
-                )
-
-                gatt.services
-                    .forEach {
-
-                        Log.d(
-                            "BLE",
-                            "Service: ${it.uuid}"
-                        )
-                    }
-
-                onStatusChanged(
-                    "Connected"
-                )
             }
         }
 }
+

@@ -1,85 +1,97 @@
 package com.example.espnav.ui.screens
 
-import android.bluetooth.BluetoothAdapter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.espnav.ble.EspBleManager
+import com.example.espnav.ble.BleConnection
+import com.example.espnav.ble.ConnectionState
+import com.example.espnav.model.BleDevice
 
 @Composable
 fun ConnectScreen(
-    deviceName: String,
-    deviceAddress: String
-){
+    device: BleDevice?
+) {
 
-    val context =
-        LocalContext.current
+    if (device == null) {
+        Text("No device selected")
+        return
+    }
 
-    val manager =
-        remember {
-            EspBleManager(
-                context
-            )
-        }
+    var connectionState by remember {
+        mutableStateOf(ConnectionState.DISCONNECTED)
+    }
 
-    var status by remember {
-        mutableStateOf(
-            "Connecting..."
+    val context = LocalContext.current
+
+    val connection = remember(device) {
+        BleConnection(
+            context = context,
+            device = device.bluetoothDevice
         )
     }
 
-    LaunchedEffect(Unit) {
+    DisposableEffect(connection) {
 
-        val bluetoothDevice =
-            BluetoothAdapter
-                .getDefaultAdapter()
-                .getRemoteDevice(deviceAddress)
+        connection.onConnectionStateChanged = {
+            connectionState = it
+        }
 
-        manager.connect(bluetoothDevice)
-            .timeout(10000)
-            .retry(3, 100)
-            .done {
-                status = "Connected"
-            }
-            .fail { _, code ->
-                status = "Failed ($code)"
-            }
-            .enqueue()
+        onDispose {
+            connection.disconnect()
+        }
     }
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(32.dp),
 
-        horizontalAlignment =
-            Alignment.CenterHorizontally
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
     ) {
+
         Text(
-            text = "ESP32 Device",
-            style = MaterialTheme
-                .typography
-                .headlineMedium
+            text = device.name,
+            style = MaterialTheme.typography.headlineMedium
         )
 
         Spacer(
             modifier = Modifier.height(8.dp)
         )
-        Text(deviceName)
-        Text(deviceAddress)
+
+        Text(device.address)
+
+        Spacer(
+            modifier = Modifier.height(24.dp)
+        )
+
+        Text(
+            text = connectionState.name
+        )
+
+        Spacer(
+            modifier = Modifier.height(16.dp)
+        )
+
+        Button(
+            enabled = connectionState != ConnectionState.CONNECTING,
+            onClick = {
+                connection.connect()
+            }
+        ) {
+            Text("Connect")
+        }
     }
 }
+

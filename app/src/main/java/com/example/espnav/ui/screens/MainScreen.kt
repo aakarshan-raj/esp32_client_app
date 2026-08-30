@@ -14,13 +14,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.espnav.ble.BleScanner
+import com.example.espnav.model.BleDevice
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,7 +41,9 @@ fun MainScreen(
 
     val scope = rememberCoroutineScope()
     val navController = rememberNavController()
-
+    var selectedDevice by remember {
+        mutableStateOf<BleDevice?>(null)
+    }
     ModalNavigationDrawer(
         drawerState = drawerState,
 
@@ -119,23 +126,18 @@ fun MainScreen(
                         bleScanner = bleScanner,
                         hasPermissions = hasPermissions,
                         onRequestPermissions = onRequestPermissions,
-                        navController = navController
+                        navController = navController,
+                        onConnect = { device -> selectedDevice = device
+                            navController.navigate("connect")
+                        }
                     )
                 }
 
                 composable(
-                    "connect/{address}"
+                    "connect"
                 ) { entry ->
 
-                    ConnectScreen(
-                        deviceName = entry.arguments
-                            ?.getString("name")
-                            ?: "",
-                        deviceAddress =
-                            entry.arguments
-                                ?.getString("address")
-                                ?: ""
-                    )
+                    ConnectScreen(device = selectedDevice)
                 }
             }
         }

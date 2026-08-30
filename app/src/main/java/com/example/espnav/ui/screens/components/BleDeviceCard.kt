@@ -1,5 +1,4 @@
 package com.example.espnav.ui.screens.components
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +16,7 @@ import com.example.espnav.model.BleDevice
 @Composable
 fun BleDeviceCard(
     device: BleDevice,
-    onConnect: () -> Unit
+    onConnect: (BleDevice) -> Unit
 ) {
 
     Card(
@@ -46,7 +45,7 @@ fun BleDeviceCard(
             }
 
             Button(
-                onClick = onConnect
+                onClick = {onConnect(device)}
             ) {
                 Text("Connect")
             }
