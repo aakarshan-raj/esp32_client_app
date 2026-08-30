@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothProfile
 import android.content.Context
+import android.util.Log
 
 enum class ConnectionState {
     DISCONNECTED,
@@ -67,6 +68,8 @@ class BleConnection(
                         ConnectionState.CONNECTED
                     )
 
+                    gatt.discoverServices()
+
                 } else {
 
                     onConnectionStateChanged?.invoke(
@@ -74,6 +77,35 @@ class BleConnection(
                     )
                 }
             }
+
+            override fun onServicesDiscovered(
+                gatt: BluetoothGatt,
+                status: Int
+            ) {
+
+                if (status == BluetoothGatt.GATT_SUCCESS) {
+                    Log.d("BLE", "Services discovered:")
+
+                    for (service in gatt.services) {
+                        Log.d(
+                            "BLE",
+                            "Service: ${service.uuid}"
+                        )
+
+                        for (characteristic in service.characteristics) {
+
+                            Log.d(
+                                "BLE",
+                                "    Characteristic: ${characteristic.uuid}"
+                            )
+                        }
+                    }
+
+
+
+                }
+            }
         }
+
 }
 
