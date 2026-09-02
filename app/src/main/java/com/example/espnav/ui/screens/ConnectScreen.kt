@@ -92,6 +92,14 @@ fun ConnectScreen(
         ) {
             Text("Connect")
         }
+        Button(
+            enabled = connectionState == ConnectionState.CONNECTED,
+            onClick = {
+                connection.send("Hello from app")
+            }
+        ) {
+            Text("Send Data to esp32")
+        }
     }
 }
 

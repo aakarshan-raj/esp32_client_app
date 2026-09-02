@@ -56,6 +56,14 @@ class BleConnection(
         )
     }
 
+    fun send(message: String){
+        val characteristic = rxCharacteristic ?: return
+
+        characteristic.value = message.toByteArray(Charsets.UTF_8)
+
+        bluetoothGatt?.writeCharacteristic(characteristic)
+    }
+
     private val gattCallback =
         object : BluetoothGattCallback() {
 
